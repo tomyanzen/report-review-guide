@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1B4B7A">
+<title>ダブルチェック確認ガイド</title>
+<style>
+:root{
+  --ground:#F5F7FA;
+  --surface:#FFFFFF;
+  --surface-2:#EDF1F6;
+  --ink:#16202E;
+  --ink-2:#586675;
+  --ink-3:#8593A1;
+  --rule:#DBE2EA;
+  --rule-2:#C2CDD9;
+  --navy:#1B4B7A;
+  --navy-deep:#123457;
+  --navy-soft:#E6EFF7;
+  --a:#0E6B5C;
+  --a-soft:#E0EFEB;
+  --b:#A8322B;
+  --b-soft:#FAE8E5;
+  --focus:#2F80D6;
+  --shadow:0 1px 2px rgba(22,32,46,.06), 0 6px 18px rgba(22,32,46,.07);
+
+  --f-jp:"Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E141B;
+    --surface:#161F29;
+    --surface-2:#1D2833;
+    --ink:#E7EDF3;
+    --ink-2:#9AA8B6;
+    --ink-3:#76838F;
+    --rule:#27333E;
+    --rule-2:#3A4854;
+    --navy:#6BA6DC;
+    --navy-deep:#A9CCEC;
+    --navy-soft:#17293C;
+    --a:#4CBFA6;
+    --a-soft:#112E29;
+    --b:#E88378;
+    --b-soft:#321F1C;
+    --focus:#6BA6DC;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E141B;
+  --surface:#161F29;
+  --surface-2:#1D2833;
+  --ink:#E7EDF3;
+  --ink-2:#9AA8B6;
+  --ink-3:#76838F;
+  --rule:#27333E;
+  --rule-2:#3A4854;
+  --navy:#6BA6DC;
+  --navy-deep:#A9CCEC;
+  --navy-soft:#17293C;
+  --a:#4CBFA6;
+  --a-soft:#112E29;
+  --b:#E88378;
+  --b-soft:#321F1C;
+  --focus:#6BA6DC;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--f-jp);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{
+  max-width:460px;
+  margin:0 auto;
+  padding:20px 16px 56px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+:focus-visible{outline:2px solid var(--focus); outline-offset:2px; border-radius:2px}
+
+/* ── header ── */
+.masthead{display:flex; flex-direction:column; gap:6px}
+.eyebrow{
+  font-family:var(--f-mono); font-size:11px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase;
+  color:var(--navy);
+}
+h1{
+  margin:0; font-size:22px; line-height:1.35; font-weight:700;
+  letter-spacing:.01em; text-wrap:balance;
+}
+.lede{margin:2px 0 0; font-size:13.5px; color:var(--ink-2); line-height:1.65}
+.privacy{
+  margin-top:10px; padding:9px 12px;
+  background:var(--surface-2); border-left:3px solid var(--rule-2);
+  font-size:12px; line-height:1.6; color:var(--ink-2);
+}
+.privacy b{color:var(--ink); font-weight:500}
+
+/* ── trail（答えた設問の履歴）── */
+.trail{display:flex; flex-direction:column; gap:0}
+.trail:empty{display:none}
+.trail-item{
+  position:relative;
+  display:flex; align-items:baseline; gap:10px;
+  width:100%; text-align:left;
+  padding:7px 10px 7px 14px;
+  background:none; border:0; border-left:2px solid var(--rule-2);
+  font:inherit; font-size:13px; color:var(--ink-2);
+  cursor:pointer;
+}
+.trail-item:hover{background:var(--surface-2)}
+.trail-mark{
+  font-family:var(--f-mono); font-size:11px; font-weight:600;
+  color:var(--navy); flex:0 0 auto; letter-spacing:.02em;
+}
+.trail-ans{color:var(--ink); font-weight:500}
+.trail-back{
+  margin-left:auto; flex:0 0 auto;
+  font-size:11px; color:var(--ink-3);
+}
+
+/* ── 設問パネル ── */
+.panel{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-left:4px solid var(--navy);
+  box-shadow:var(--shadow);
+  padding:18px 16px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.q-mark{
+  font-family:var(--f-mono); font-size:12px; font-weight:600;
+  letter-spacing:.1em; color:var(--navy);
+}
+.q-text{margin:0; font-size:18px; line-height:1.55; font-weight:700; text-wrap:balance}
+.q-hint{margin:0; font-size:13px; line-height:1.7; color:var(--ink-2)}
+.items{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px}
+.items li{
+  position:relative; padding:9px 12px 9px 34px;
+  background:var(--surface-2); border-left:3px solid var(--navy);
+  font-size:14.5px; line-height:1.6; color:var(--ink);
+}
+.items li::before{
+  content:"□"; position:absolute; left:11px; top:8px;
+  font-family:var(--f-mono); color:var(--navy); font-size:15px;
+}
+.q-note{margin:0; padding:10px 12px; background:var(--navy-soft); font-size:12.5px; line-height:1.7; color:var(--ink)}
+.q-note b{color:var(--navy-deep)}
+.items-label{font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.08em; color:var(--ink-3); margin-top:2px}
+
+.opts{display:flex; flex-direction:column; gap:9px}
+.opt{
+  display:flex; flex-direction:column; gap:2px;
+  width:100%; text-align:left;
+  min-height:52px; padding:11px 14px;
+  background:var(--surface); color:var(--ink);
+  border:1.5px solid var(--rule-2);
+  font:inherit; cursor:pointer;
+  transition:border-color .12s, background .12s;
+}
+.opt:hover{border-color:var(--navy); background:var(--navy-soft)}
+.opt-label{font-size:16px; font-weight:700; line-height:1.4}
+.opt-sub{font-size:12.5px; color:var(--ink-2); line-height:1.5}
+
+/* ── 用語解説 ── */
+details.help{border-top:1px solid var(--rule); padding-top:12px}
+details.help>summary{
+  cursor:pointer; list-style:none;
+  font-size:13px; font-weight:500; color:var(--navy);
+  display:flex; align-items:center; gap:7px;
+}
+details.help>summary::-webkit-details-marker{display:none}
+details.help>summary::before{
+  content:"?"; flex:0 0 auto;
+  width:18px; height:18px; border-radius:50%;
+  background:var(--navy-soft); color:var(--navy);
+  font-family:var(--f-mono); font-size:11px; font-weight:600;
+  display:grid; place-items:center;
+}
+details.help[open]>summary{margin-bottom:10px}
+.help-body{font-size:13px; line-height:1.75; color:var(--ink-2)}
+.help-body p{margin:0 0 8px}
+.help-body p:last-child{margin-bottom:0}
+.help-body ul{margin:0; padding-left:1.15em}
+.help-body li{margin-bottom:3px}
+.kw{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px}
+.kw span{
+  font-size:12px; padding:3px 8px;
+  background:var(--navy-soft); color:var(--navy-deep);
+  border-radius:2px; white-space:nowrap;
+}
+
+/* ── 判定結果 ── */
+.verdict{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-left:4px solid var(--vc);
+  box-shadow:var(--shadow);
+  padding:18px 16px;
+  display:flex; flex-direction:column; gap:16px;
+}
+.verdict.is-a{--vc:var(--a); --vsoft:var(--a-soft)}
+.verdict.is-b{--vc:var(--b); --vsoft:var(--b-soft)}
+.v-head{display:flex; align-items:center; gap:14px}
+.v-badge{
+  flex:0 0 auto;
+  width:54px; height:54px;
+  background:var(--vsoft); color:var(--vc);
+  display:grid; place-items:center;
+  font-family:var(--f-mono); font-size:28px; font-weight:600;
+}
+.v-title{margin:0; font-size:19px; font-weight:700; line-height:1.3; color:var(--vc)}
+.v-reason{margin:2px 0 0; font-size:13px; color:var(--ink-2); line-height:1.55}
+
+.v-section{display:flex; flex-direction:column; gap:8px}
+.v-label{
+  font-family:var(--f-mono); font-size:11px; font-weight:600;
+  letter-spacing:.11em; text-transform:uppercase; color:var(--ink-3);
+}
+ol.todo{margin:0; padding-left:1.3em; font-size:14px; line-height:1.7}
+ol.todo li{margin-bottom:6px}
+ol.todo li:last-child{margin-bottom:0}
+ol.todo small{display:block; font-size:12.5px; color:var(--ink-2); line-height:1.6}
+
+.caution{
+  padding:11px 13px; background:var(--vsoft);
+  font-size:13px; line-height:1.65; color:var(--ink);
+  border-left:3px solid var(--vc);
+}
+.caution b{color:var(--vc)}
+
+/* ── 掲示板の記載例 ── */
+.board{
+  padding:11px 13px;
+  background:var(--surface-2);
+  border:1px solid var(--rule);
+  font-size:12.5px; line-height:1.85;
+  white-space:pre-wrap;
+  overflow-x:auto;
+}
+.board-note{font-size:12px; line-height:1.6; color:var(--ink-2)}
+
+/* ── 備考欄候補 ── */
+.notes{display:flex; flex-direction:column; gap:0}
+.note{
+  display:flex; align-items:baseline; gap:9px;
+  padding:9px 2px;
+  border-bottom:1px solid var(--rule);
+  font-size:13.5px; line-height:1.65;
+}
+.note:first-child{border-top:1px solid var(--rule)}
+.note::before{
+  content:"—"; flex:0 0 auto;
+  font-family:var(--f-mono); font-size:12px; color:var(--ink-3);
+}
+
+.restart{
+  align-self:flex-start;
+  padding:11px 18px; min-height:44px;
+  background:var(--navy); color:#fff;
+  border:0; font:inherit; font-size:14px; font-weight:700;
+  cursor:pointer;
+}
+:root[data-theme="dark"] .restart,
+:root:not([data-theme="light"]) .restart{color:var(--ground)}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]) .restart{color:#fff}
+}
+.restart:hover{background:var(--navy-deep)}
+
+/* ── footer ── */
+footer{
+  border-top:1px solid var(--rule); padding-top:16px;
+  display:flex; flex-direction:column; gap:12px;
+  font-size:12.5px; line-height:1.7; color:var(--ink-2);
+}
+.principle{
+  padding:11px 13px; background:var(--surface);
+  border:1px solid var(--rule); border-left:3px solid var(--b);
+  font-size:13px; line-height:1.65; color:var(--ink);
+}
+.principle b{color:var(--b)}
+footer a{color:var(--navy)}
+.fine{font-size:11.5px; color:var(--ink-3); line-height:1.6}
+
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important; animation:none !important; scroll-behavior:auto !important}
+}
+</style>
+<style>:root{color-scheme:light dark} [hidden]{display:none!important}</style>
+<style>
+:root{ --f-jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",system-ui,sans-serif; --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --m:#2B5DA8; --m-soft:#E3ECF8; --x:#6B7480; --x-soft:#ECEEF1; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --m:#7FA9E3; --m-soft:#18263A; --x:#A3ADB8; --x-soft:#222A33; } }
+:root[data-theme="dark"]{ --m:#7FA9E3; --m-soft:#18263A; --x:#A3ADB8; --x-soft:#222A33; }
+.wrap{max-width:560px}
+.verdict.is-m{--vc:var(--m); --vsoft:var(--m-soft)}
+.verdict.is-x{--vc:var(--x); --vsoft:var(--x-soft)}
+.v-badge{font-size:22px}
+table.words{width:100%; border-collapse:collapse; font-size:12.5px; line-height:1.55; margin-top:6px}
+table.words th, table.words td{border:1px solid var(--rule-2); padding:6px 7px; vertical-align:top; text-align:left}
+table.words th{background:var(--surface-2); font-weight:700}
+.draft{display:inline-block; font-size:11px; padding:1px 6px; margin-left:6px; border:1px solid var(--b); color:var(--b); vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="eyebrow">医療安全管理室　ダブルチェック</div>
+    <h1>画像診断レポート 確認ガイド<span class="draft">試作</span></h1>
+    <p class="lede">確認担当者が、レポート1件ごとに A・B・室長へ のどれかを決めるための手順です。設問に答えると、判定と次にすることが出ます。対象は、読影レポートの作成から3か月が経ったレポートです。</p>
+    <div class="privacy"><b>患者さんの情報は入力しないでください。</b>このガイドは設問に答えるだけの道具です。入力欄はなく、操作した内容はどこにも保存・送信されません。</div>
+  </header>
+
+  <nav class="trail" id="trail" aria-label="答えた設問"></nav>
+  <main id="stage"></main>
+
+  <footer>
+    <div class="principle"><b>確認するのは「書かれている事実」だけです。</b>根拠は、①レポートの記載、②判断基準、③カルテにある医師の記載、の3つだけ。画像は見ません。基準どおりに決められないもの、迷うものは、医療安全管理室長に回してください。判断の責任を確認担当者が負うことはありません。</div>
+    <div class="fine">「画像診断レポート ダブルチェック 判断基準（案）」（2026年11月27日版）を画面にしたものです。基準は【案】で、正式な手順は判断基準の文書が基準です。区分2の数値は「A・B判定早見表（4つの所見）」（2026年10月13日）によります。</div>
+  </footer>
+</div>
+
+<script>
+const S2_ITEMS = ["所見への言及、関連する検査のオーダー、他科への紹介、方針の記載","他院でフォロー中である記載","医師が「フォロー不要」と判断した記載","患者さんが精査・フォローを希望しない記載"];
+
+const NODES = {
+  s0:{ mark:"S0", q:"他院からの依頼で、検査とレポート作成のみを行った検査ですか？",
+    hint:"開業医などからの依頼で、当院では検査と読影だけを行い、診療はしていないものです。",
+    opts:[{label:"いいえ", sub:"当院で診療している患者さんの検査", next:"s1"},{label:"はい", sub:"他院依頼で、検査とレポート作成のみ", next:"r_out"}]},
+
+  s1:{ mark:"S1", q:"レポートの所見は、どの区分に当たりますか？",
+    hint:"区分2の4つの所見は、区分1より優先します（例：肺結節で「フォローを推奨」とあっても、区分2の肺結節を選ぶ）。",
+    help:{title:"区分の見分け方・推奨に当たる言葉", html:`
+      <p><b>区分1（必ず確認）</b>：悪性を疑う明記（「癌の疑い」「転移の疑い」「悪性を否定できない」など）、または「精査を推奨」「要再検」「フォローを推奨」などの明記。</p>
+      <p><b>区分2（数値の基準で確認）</b>：肺結節／膵嚢胞・膵IPMN／甲状腺結節／副腎結節。</p>
+      <p><b>区分3（確認不要）</b>：良性と明記されている／既知で変化なしと明記されている／オーダーの「臨床診断、病名」「主訴、臨床経過、検査目的、コメント」に、既知の病変として書かれている。</p>
+      <p>推奨の言葉は、当面、次の表で見分けます（放射線診断科に確認中。回答があれば見直します）。</p>
+      <table class="words"><tr><th>推奨あり → 区分1</th><th>室長へ</th><th>推奨なし</th></tr>
+      <tr><td>「精査を推奨」「フォローを推奨」「〜をご検討ください」「〜による評価をお勧めします」</td><td>「臨床的にご判断ください」「必要に応じて」</td><td>推奨の言葉がないもの</td></tr></table>`},
+    opts:[
+      {label:"区分1：悪性を疑う・推奨の明記", sub:"4つの所見以外", next:"s2"},
+      {label:"区分2：肺結節", sub:"肺の結節・すりガラス影", next:"l1"},
+      {label:"区分2：膵嚢胞・膵IPMN", sub:"膵の嚢胞性病変", next:"p1"},
+      {label:"区分2：甲状腺結節", sub:"甲状腺の結節", next:"t1"},
+      {label:"区分2：副腎結節", sub:"副腎の結節・腫瘤", next:"d1"},
+      {label:"区分3：良性明記・既知で不変・オーダーに既知", sub:"確認不要", next:"r_k3"},
+      {label:"どれか分からない・迷う", sub:"推奨の言葉が表のどちらとも言えない場合も", next:"r_m1"}
+    ]},
+
+  /* ── 肺結節 ── */
+  l1:{ mark:"肺-1", q:"レポートに、次のような記載がありますか？", hint:"どれか1つでも書かれていれば「ある」を選んでください。",
+    itemsLabel:"次のような記載", items:["「肺癌の疑い」「増大」「スピキュラ」など、悪性を疑う具体的な記載","浸潤影・炎症性変化で、「再検」「精査」とされている"],
+    opts:[{label:"ない", sub:"そうした記載はない", next:"l2"},{label:"ある", sub:"該当する記載がある", next:"s2"}]},
+  l2:{ mark:"肺-2", q:"結節は、次のどちらかに当てはまりますか？", hint:"どちらか1つでも当てはまれば「はい」。すりガラス結節で、純粋か部分充実か迷うときは、6mm以上は「いいえ」です。",
+    itemsLabel:"次のどちらか", items:["大きさが6mm未満（充実性・すりガラス・部分充実のどれでも）","「非特異的結節」「微小結節」とあり、大きさの記載がない（石灰化・瘢痕・陳旧性炎症も含む）"],
+    opts:[{label:"はい", sub:"6mm未満、または非特異的結節など", next:"r_lung"},{label:"いいえ／分からない", sub:"6mm以上、または判断できない", next:"l3"}]},
+  l3:{ mark:"肺-3", q:"その後の検査のレポートで、変化なしと確認できますか？", hint:"同じ部位が写った検査のレポートで確認します（検査の目的は問いません）。充実性結節は2年以上、すりガラス・部分充実結節は5年以上の変化なしが条件です。",
+    opts:[{label:"はい", sub:"期間を満たして変化なし", next:"r_lung2"},{label:"いいえ／分からない", sub:"確認できない", next:"s2"}]},
+
+  /* ── 膵 ── */
+  p1:{ mark:"膵-1", q:"レポートに、次のような記載がありますか？", hint:"どれか1つでも書かれていれば「ある」。「膵嚢胞」とだけ書かれていても、IPMNと同じ扱いです。",
+    itemsLabel:"次のような記載", items:["閉塞性黄疸","造影される結節（充実成分）","主膵管の拡張（5mm以上）","嚢胞が30mm以上","嚢胞壁の肥厚","嚢胞の増大","膵癌を疑う記載"],
+    opts:[{label:"ない", sub:"そうした記載はない", next:"p2"},{label:"ある", sub:"該当する記載がある", next:"s2"}]},
+  p2:{ mark:"膵-2", q:"5年以上、大きさや形が変わらないと確認できますか？", hint:"過去・その後の検査のレポートで確認します。嚢胞が20mm未満であることが条件です。確認できない場合は「いいえ」です。",
+    opts:[{label:"はい", sub:"5年以上、変化なし（20mm未満）", next:"r_pan"},{label:"いいえ／分からない", sub:"確認できない", next:"s2"}]},
+
+  /* ── 甲状腺 ── */
+  t1:{ mark:"甲状腺-1", q:"レポートやカルテに、次のような記載がありますか？", hint:"どれか1つでも書かれていれば「ある」を選んでください。",
+    itemsLabel:"次のような記載", items:["PETで局所的な集積がある","周囲への浸潤がある","病的なリンパ節腫大がある","小児期の頭頸部放射線被曝、または近親者の甲状腺癌（カルテにある場合）"],
+    opts:[{label:"ない", sub:"そうした記載はない", next:"t2"},{label:"ある", sub:"該当する記載がある", next:"s2"}]},
+  t2:{ mark:"甲状腺-2", q:"患者さんは、検査のときに40歳以上ですか？", hint:"大きさの線が、年齢で変わります。",
+    opts:[{label:"40歳以上", sub:"", next:"t3a"},{label:"40歳未満", sub:"", next:"t3b"}]},
+  t3a:{ mark:"甲状腺-3", q:"結節の大きさは、15mm未満ですか？", hint:"レポートに書かれた大きさで判断します。記載がなければ「いいえ／記載なし」です。",
+    opts:[{label:"はい", sub:"15mm未満", next:"r_thy"},{label:"いいえ／記載なし", sub:"15mm以上、または記載なし", next:"s2"}]},
+  t3b:{ mark:"甲状腺-3", q:"結節の大きさは、10mm未満ですか？", hint:"レポートに書かれた大きさで判断します。記載がなければ「いいえ／記載なし」です。",
+    opts:[{label:"はい", sub:"10mm未満", next:"r_thy"},{label:"いいえ／記載なし", sub:"10mm以上、または記載なし", next:"s2"}]},
+
+  /* ── 副腎 ── */
+  d1:{ mark:"副腎-1", q:"カルテに、ホルモンの異常を疑う次の記載がありますか？", hint:"どれか1つでも書かれていれば「ある」を選んでください。",
+    itemsLabel:"次のような記載", items:["高血圧と低カリウム血症が一緒にある","クッシング症候群を疑う身体所見","褐色細胞腫を疑う発作"],
+    opts:[{label:"ない", sub:"そうした記載はない", next:"d2"},{label:"ある", sub:"該当する記載がある", next:"s2"}]},
+  d2:{ mark:"副腎-2", q:"がんの経過観察中に見つかった結節ですか？", hint:"転移の可能性があるため、確認が必要です。",
+    opts:[{label:"いいえ", sub:"がんの経過観察中ではない", next:"d3"},{label:"はい", sub:"がんの経過観察中に見つかった", next:"s2"}]},
+  d3:{ mark:"副腎-3", q:"レポートの記載で、次のどちらかに当てはまりますか？", hint:"どちらか1つでも当てはまれば「はい」。CT値は、レポートに書かれていればそれを使います。画像で測ることはしません。",
+    itemsLabel:"次のどちらか", items:["大きさが1cm未満","単純CTで10HU以下（大きさを問わない）"],
+    opts:[{label:"はい", sub:"1cm未満、または単純CT 10HU以下", next:"r_adr"},{label:"いいえ／記載なし", sub:"1cm以上で、CT値の記載がない・10HU超", next:"d4"}]},
+  d4:{ mark:"副腎-4", q:"その後の検査のレポートで、5年程度、大きさが変わらないと確認できますか？", hint:"同じ部位が写った検査のレポートで確認します（検査の目的は問いません）。",
+    opts:[{label:"はい", sub:"5年程度、変化なし", next:"r_adr2"},{label:"いいえ／分からない", sub:"確認できない", next:"s2"}]},
+
+  /* ── S2・S3 ── */
+  s2:{ mark:"S2", q:"カルテに、この所見への対応の記録がありますか？", hint:"次のどれか1つでもあれば「ある」です。記録はあっても、対応したのか分からない場合は「迷う」を選んでください。",
+    itemsLabel:"次のどれかの記録", items:S2_ITEMS,
+    help:{title:"「迷う」に当たる例", html:`<ul><li>所見への言及だけで、方針が書かれていない</li><li>「次回確認」などとあるが、その後の記録が追えない</li><li>記録が、この所見のことなのか分からない</li></ul>`},
+    opts:[{label:"ある", sub:"対応の記録がある", next:"s3a"},{label:"ない", sub:"どれも見当たらない", next:"s3b"},{label:"迷う", sub:"対応したのか分からない", next:"r_m2"}]},
+  s3a:{ mark:"S3", q:"患者さんは亡くなっていますか？", hint:"カルテで確認します。",
+    opts:[{label:"いいえ", sub:"ご存命", next:"r_A"},{label:"はい", sub:"亡くなっている", next:"s3xa"}]},
+  s3b:{ mark:"S3", q:"患者さんは亡くなっていますか？", hint:"カルテで確認します。",
+    opts:[{label:"いいえ", sub:"ご存命", next:"r_B"},{label:"はい", sub:"亡くなっている", next:"s3xb"}]},
+  s3xa:{ mark:"S3", q:"死因が、この所見と関係ありそうですか？", hint:"少しでも関係がありそう、または分からない場合は、室長へ回してください。",
+    opts:[{label:"関係ありそう／分からない", sub:"", next:"r_m3"},{label:"明らかに無関係", sub:"他の病気で亡くなったことがカルテで分かる", next:"r_A"}]},
+  s3xb:{ mark:"S3", q:"死因が、この所見と関係ありそうですか？", hint:"少しでも関係がありそう、または分からない場合は、室長へ回してください。",
+    opts:[{label:"関係ありそう／分からない", sub:"", next:"r_m3"},{label:"明らかに無関係", sub:"他の病気で亡くなったことがカルテで分かる", next:"r_Ad"}]}
+};
+
+const BOARD_HEAD = "【画像診断レポート ダブルチェック済み】\n";
+const BOARD_TAIL = "\n確認日：YYYY年M月D日　確認者：（氏名）";
+const A_TODO = [
+  {t:"確認用のCSVファイルに <b>A</b> と、理由を書き込む", s:"理由は下の記載例と同じ短い一文で構いません。"},
+  {t:"<b>電子カルテの掲示板とカルテ</b>に、根拠を記載する", s:"掲示板の［追加］から入力し、「メッセージ有効期限」の✓を外して（無期限）、［掲示板とカルテ両方へ追加］を押します。"}
+];
+const M_TODO = [
+  {t:"確認用のCSVファイルに <b>室長へ</b> と、迷った点を書き込む", s:"何に迷ったかを短く書いてください（例：推奨の言葉が「必要に応じて」）。"},
+  {t:"<b>医療安全管理室長</b>に回す", s:"A・Bの判定は室長が行います。判定が出たら、CSVの判定欄を書き直してください。"}
+];
+const B_TODO = [
+  {t:"確認用のCSVファイルに <b>B</b> と、理由を書き込む", s:"理由は短い一文で構いません（例：肺結節8mm、カルテに対応の記録なし）。"},
+  {t:"責任診療科の <b>診療科長と担当医</b> へ連絡する", s:"以後は遡及的確認と同じ流れです（診療科長の判断 → 責任診療科が患者さんへ対応 → カルテ記載）。"},
+  {t:"<b>患者さんへ直接連絡しない</b>", s:"患者さんへの対応は、責任診療科が行います。連絡がつかない場合は、医事課（医療安全担当）が対応します。"}
+];
+const URGENT = [
+  "比較的最近（目安：1年以内）の検査で、悪性腫瘍が強く疑われる所見が手つかず",
+  "その後の検査で、病変の増大・新たな転移・胸水や腹水などが指摘されている",
+  "その後のカルテに、関係しそうな症状（体重減少・血痰・痛み・黄疸など）の記載がある"
+];
+
+const RESULTS = {
+  r_out:{v:"対象外", cls:"is-x", title:"今回の確認の対象外", why:"他院からの依頼で、検査とレポート作成のみを行ったものです。",
+    todo:[{t:"確認用のCSVファイルに <b>対象外</b>（他院依頼・読影のみ）と書き込む", s:""}]},
+  r_k3:{v:"A", cls:"is-a", title:"A（確認不要）", why:"区分3：良性明記・既知で変化なし・オーダーに既知の病変として記載、のいずれかです。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（既知の病変として記載あり）"},
+  r_lung:{v:"A", cls:"is-a", title:"A（確認不要）", why:"肺結節：6mm未満、または非特異的結節のため、追加の評価は不要です（Fleischner Society 2017）。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（肺結節4mm。6mm未満のため追加評価不要）"},
+  r_lung2:{v:"A", cls:"is-a", title:"A（確認不要）", why:"肺結節：その後の検査で、基準の期間、変化がないため、追加の評価は不要です（Fleischner Society 2017）。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（肺結節7mm。その後2年以上不変）"},
+  r_pan:{v:"A", cls:"is-a", title:"A（確認不要）", why:"膵嚢胞・膵IPMN：懸念所見がなく、5年以上変化がないため、フォローを終えてよい状態です（京都ガイドライン2024）。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（膵嚢胞12mm。5年以上不変、懸念所見なし）"},
+  r_thy:{v:"A", cls:"is-a", title:"A（確認不要）", why:"甲状腺結節：年齢に応じた大きさの基準を下回り、疑わしい所見もないため、追加の評価は不要です（日本医学放射線学会 画像診断ガイドライン2026）。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（甲状腺結節8mm。40歳以上・15mm未満）"},
+  r_adr:{v:"A", cls:"is-a", title:"A（確認不要）", why:"副腎結節：1cm未満、または単純CTで10HU以下のため、追加の評価は不要です（ACR 2017・欧州内分泌学会 2023）。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（副腎結節8mm。1cm未満）"},
+  r_adr2:{v:"A", cls:"is-a", title:"A（確認不要）", why:"副腎結節：その後の検査で、5年程度、大きさが変わらないため、追加の評価は不要です（ACR 2017・欧州内分泌学会 2023）。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（副腎結節15mm。5年程度不変）"},
+  r_A:{v:"A", cls:"is-a", title:"A（対応の記録あり）", why:"カルテに、この所見への対応の記録があります。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（カルテに対応の記録あり：〇〇科へ紹介済み など）"},
+  r_Ad:{v:"A", cls:"is-a", title:"A（亡くなっており、死因と明らかに無関係）", why:"カルテに対応の記録はありませんが、患者さんは他の病気で亡くなっており、この所見への対応は不要になったためです。", todo:A_TODO, sample:"YYYY年M月D日 CT：A（〇〇により死亡、所見とは無関係）"},
+  r_B:{v:"B", cls:"is-b", title:"B（対応の記録なし）", why:"確認が必要な所見で、カルテに対応の記録が見当たりません。", todo:B_TODO, urgent:true},
+  r_m1:{v:"室長へ", cls:"is-m", title:"室長へ回す", why:"どの区分に当たるか分からない、または推奨の言葉が表のどちらとも言えないためです。", todo:M_TODO},
+  r_m2:{v:"室長へ", cls:"is-m", title:"室長へ回す", why:"記録はあるが、対応したのか分からないためです。", todo:M_TODO},
+  r_m3:{v:"室長へ", cls:"is-m", title:"室長へ回す", why:"患者さんが亡くなっており、死因がこの所見と関係ありそう（または分からない）ためです。", todo:M_TODO}
+};
+
+const trailEl = document.getElementById("trail");
+const stageEl = document.getElementById("stage");
+let path = [];
+let current = "s0";
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function render(scroll){
+  trailEl.innerHTML = "";
+  path.forEach((step, i) => {
+    const n = NODES[step.id];
+    const b = document.createElement("button");
+    b.className = "trail-item"; b.type = "button";
+    b.innerHTML = `<span class="trail-mark">${n.mark}</span><span class="trail-ans">${esc(n.opts[step.oi].label)}</span><span class="trail-back">選び直す</span>`;
+    b.addEventListener("click", () => { path = path.slice(0, i); current = step.id; render(true); });
+    trailEl.appendChild(b);
+  });
+  stageEl.innerHTML = "";
+  if (NODES[current]) renderQuestion(NODES[current]); else renderResult(RESULTS[current]);
+  if (scroll){ const t = stageEl.firstElementChild; if (t) t.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+}
+
+function renderQuestion(n){
+  const sec = document.createElement("section");
+  sec.className = "panel";
+  sec.innerHTML = `
+    <div class="q-mark">${n.mark}</div>
+    <h2 class="q-text">${esc(n.q)}</h2>
+    <p class="q-hint">${esc(n.hint)}</p>
+    ${n.items ? `<div class="items-label">${esc(n.itemsLabel || "次の記載")}</div><ul class="items">${n.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <div class="opts"></div>
+    ${n.help ? `<details class="help"><summary>${esc(n.help.title)}</summary><div class="help-body">${n.help.html}</div></details>` : ""}`;
+  const box = sec.querySelector(".opts");
+  n.opts.forEach((o, oi) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.type = "button";
+    b.innerHTML = `<span class="opt-label">${esc(o.label)}</span>${o.sub ? `<span class="opt-sub">${esc(o.sub)}</span>` : ""}`;
+    b.addEventListener("click", () => { path.push({id:current, oi}); current = o.next; render(true); });
+    box.appendChild(b);
+  });
+  stageEl.appendChild(sec);
+}
+
+function renderResult(r){
+  const sec = document.createElement("section");
+  sec.className = "verdict " + r.cls;
+  sec.innerHTML = `
+    <div class="v-head">
+      <div class="v-badge" style="${r.v.length > 1 ? "width:auto;padding:0 10px;font-size:18px" : ""}">${esc(r.v)}</div>
+      <div><h2 class="v-title">${esc(r.title)}</h2><p class="v-reason">${esc(r.why)}</p></div>
+    </div>
+    <div class="v-section">
+      <div class="v-label">次にすること</div>
+      <ol class="todo">${r.todo.map(x => `<li>${x.t}${x.s ? `<small>${esc(x.s)}</small>` : ""}</li>`).join("")}</ol>
+    </div>`;
+  if (r.sample){
+    const s = document.createElement("div");
+    s.className = "v-section";
+    s.innerHTML = `<div class="v-label">掲示板・カルテの記載例（案）</div>
+      <div class="board">${esc(BOARD_HEAD + r.sample + BOARD_TAIL)}</div>
+      <div class="board-note">検査日とモダリティ（CT・MRIなど）を書き、1行に1件ずつ記載します。正式な記載例は、別に定めます。</div>`;
+    sec.appendChild(s);
+  }
+  if (r.urgent){
+    const u = document.createElement("div");
+    u.className = "v-section";
+    u.innerHTML = `<div class="v-label">急ぎで室長にも知らせる目安</div>
+      <div class="board-note">次のどれかに当てはまり、患者さんがご存命で、まだ精査・治療につながっていない場合は、診療科への連絡と合わせて、医療安全管理室長にもすぐ知らせてください。</div>
+      <div class="notes">${URGENT.map(t => `<div class="note">${esc(t)}</div>`).join("")}</div>`;
+    sec.appendChild(u);
+  }
+  const rs = document.createElement("button");
+  rs.className = "restart"; rs.type = "button"; rs.textContent = "次のレポートを確認する";
+  rs.addEventListener("click", () => { path = []; current = "s0"; render(true); });
+  sec.appendChild(rs);
+  stageEl.appendChild(sec);
+}
+render(false);
+</script>
+</body>
+</html>
